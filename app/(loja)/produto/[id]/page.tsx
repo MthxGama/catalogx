@@ -1,247 +1,471 @@
-import { supabase } from '../../../../src/lib/supabase';
-import Link from 'next/link';
-import { notFound } from 'next/navigation';
-import AddToCartButton from '../../../../src/components/AddToCartButton';
-import CartIcon from '@/src/components/CartIcon';
-import SearchBar from '@/src/components/SearchBar';
-import { Metadata } from 'next'; // <-- Importação necessária para o Metadata
-import ProductOptions from '../../../../src/components/ProductOptions';
+'use client';
 
-export const dynamic = 'force-dynamic';
+import { useState, useEffect, use } from 'react';
+import { supabase } from '@/src/lib/supabase';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 interface Props {
-  params: Promise<{
-    id: string; // no seu caso, esse 'id' recebe o procod da URL
-  }>;
+  params: Promise<{ id: string }>;
 }
 
-// ============================================================================
-// NOVA FUNÇÃO: GERAÇÃO DE METADADOS DINÂMICOS (OPEN GRAPH / WHATSAPP)
-// ============================================================================
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const resolvedParams = await params;
-  const produtoId = resolvedParams.id;
+export default function ProdutoDetalhePage({ params }: Props) {
+  const resolvedParams = use(params);
+  const productId = decodeURIComponent(resolvedParams.id);
+  const router = useRouter();
 
-  // Busca o produto no Supabase
-  const { data: produto } = await supabase
-    .from('products')
-    .select('*')
-    .eq('procod', produtoId)
-    .single();
-
-  if (!produto) {
-    return {
-      title: 'Produto não encontrado | Profilter',
-    };
-  }
-
-  // Formata a imagem para o cartão do WhatsApp
-  const imagemSrc = Array.isArray(produto.img_url) 
-    ? produto.img_url[0] 
-    : (produto.img_url || '/img/produto-placeholder.png');
-
-  // Cria um título forte
-  const pageTitle = `Filtro ${produto.title} (${produto.procod}) - Profilter`;
+  const [loading, setLoading] = useState(true);
+  const [produto, setProduto] = useState<any>(null);
+  const [produtosRelacionados, setProdutosRelacionados] = useState<any[]>([]);
+  const [corPrincipal, setCorPrincipal] = useState('#7C3AED'); // Cor padrão fallback (Roxo)
   
-  // Cria uma descrição para aparecer debaixo do título no WhatsApp
-  const pageDescription = produto.description || `Filtro automotivo com padrão original. Equivalente: Wega ${produto.wega || 'N/A'}, Tecfil ${produto.tecfil || 'N/A'}.`;
+  // Estados interativos da PDP
+  const [imagemAtiva, setImagemAtiva] = useState('');
+  const [tamanhoSelecionado, setTamanhoSelecionado] = useState('');
+  
+  // Avaliações
+  const [avaliacoes, setAvaliacoes] = useState<any[]>([]);
+  const [novaNota, setNovaNota] = useState(5);
+  const [novoComentario, setNovoComentario] = useState('');
+  const [nomeCliente, setNomeCliente] = useState('');
 
-  return {
-    title: pageTitle,
-    description: pageDescription,
-    openGraph: {
-      title: pageTitle,
-      description: pageDescription,
-      url: `https://www.profilter.com.br/catalogo/produto/${produtoId}`, // Idealmente, coloque seu domínio real aqui
-      siteName: 'Profilter Catálogo',
-      images: [
-        {
-          url: imagemSrc,
-          width: 800,
-          height: 800,
-          alt: produto.title,
-        },
-      ],
-      type: 'website',
-    },
-    twitter: {
-      card: 'summary_large_image',
-      title: pageTitle,
-      description: pageDescription,
-      images: [imagemSrc],
-    },
+  // Perguntas e Respostas
+  const [perguntas, setPerguntas] = useState<any[]>([]);
+  const [novaPergunta, setNovaPergunta] = useState('');
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      setLoading(true);
+
+      // 1. Busca Configurações da Loja (Cor Principal)
+      const { data: settings } = await supabase
+        .from('store_settings')
+        .select('cor_principal')
+        .limit(1)
+        .single();
+
+      if (settings && settings.cor_principal) {
+        setCorPrincipal(settings.cor_principal);
+      }
+
+      // 2. Busca o produto principal
+      const { data, error } = await supabase
+        .from('products')
+        .select('*')
+        .eq('id', productId)
+        .single();
+
+      if (error || !data) {
+        const { data: dataSku } = await supabase
+          .from('products')
+          .select('*')
+          .eq('sku', productId)
+          .single();
+          
+        if (dataSku) {
+          setProduto(dataSku);
+          setImagemAtiva(dataSku.img_url);
+        } else {
+          alert('Produto não encontrado.');
+          router.push('/');
+        }
+      } else {
+        setProduto(data);
+        setImagemAtiva(data.img_url);
+      }
+
+      // 3. Busca produtos relacionados
+      const { data: rel } = await supabase
+        .from('products')
+        .select('*')
+        .eq('status', 'ativo')
+        .limit(8);
+
+      if (rel) setProdutosRelacionados(rel);
+
+      setLoading(false);
+    };
+
+    fetchData();
+  }, [productId, router]);
+
+  const formatarMoeda = (valor: number) => {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(valor);
   };
-}
-// ============================================================================
 
+  const adicionarAoCarrinho = () => {
+    alert(`Produto "${produto.title}" adicionado à sacola com sucesso!`);
+  };
 
-export default async function ProdutoDetalhe({ params }: Props) {
-  const resolvedParams = await params;
-  const produtoId = resolvedParams.id;
+  const enviarAvaliacao = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!novoComentario || !nomeCliente) {
+      alert('Preencha seu nome e comentário.');
+      return;
+    }
+    const nova = {
+      nome: nomeCliente,
+      nota: novaNota,
+      comentario: novoComentario,
+      data: new Date().toLocaleDateString('pt-BR')
+    };
+    setAvaliacoes([nova, ...avaliacoes]);
+    setNovoComentario('');
+    setNomeCliente('');
+    alert('Avaliação enviada com sucesso!');
+  };
 
-  // Busca o produto específico no Supabase pelo procod
-  const { data: produto, error } = await supabase
-    .from('products')
-    .select('*')
-    .eq('procod', produtoId)
-    .single();
+  const enviarPergunta = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!novaPergunta) return;
+    const p = {
+      id: Date.now(),
+      pergunta: novaPergunta,
+      resposta: null,
+      data: new Date().toLocaleDateString('pt-BR')
+    };
+    setPerguntas([p, ...perguntas]);
+    setNovaPergunta('');
+    alert('Pergunta enviada com sucesso! Aguarde a resposta do lojista.');
+  };
 
-  if (error || !produto) {
-    notFound();
+  const responderPergunta = (id: number, respostaTexto: string) => {
+    setPerguntas(perguntas.map(p => p.id === id ? { ...p, resposta: respostaTexto } : p));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center bg-gray-50">
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-solid" style={{ borderColor: corPrincipal }}></div>
+      </div>
+    );
   }
 
-  // Formata a imagem (pode vir como array ou string)
-  const imagemSrc = Array.isArray(produto.img_url) 
-    ? produto.img_url[0] 
-    : (produto.img_url || '/img/produto-placeholder.png');
+  if (!produto) return null;
+
+  const mediaNotas = avaliacoes.length > 0 
+    ? (avaliacoes.reduce((acc, curr) => acc + curr.nota, 0) / avaliacoes.length).toFixed(1) 
+    : '0.0';
 
   return (
-    <div className="bg-brand-bg text-brand-dark font-sans antialiased min-h-screen flex flex-col">
+    <div className="w-full max-w-[1500px] mx-auto px-4 lg:px-[5%] pb-20 pt-4 space-y-12 font-sans text-gray-800">
       
-      {/* CONTEÚDO PRINCIPAL DO PRODUTO */}
-      <main className="flex-grow py-12 lg:py-16">
-        <div className="w-full max-w-[1300px] mx-auto px-4 lg:px-[5%]">
-          
-          {/* Breadcrumb de navegação */}
-          <nav className="mb-8 text-sm font-bold text-gray-600 flex items-center gap-2">
-            <Link href="/" className="hover:text-black">Home</Link>
-            <span>/</span>
-            <Link href="/catalogo" className="hover:text-black">Catálogo</Link>
-            <span>/</span>
-            <span className="text-black truncate max-w-[250px]">{produto.title}</span>
-          </nav>
+      {/* BREADCRUMB */}
+      <div className="text-xs text-gray-500 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap">
+        <Link href="/" className="hover:underline">Home</Link> / 
+        <span>{produto.categoria || 'Geral'}</span> / 
+        <span className="text-gray-900 font-semibold">{produto.title}</span>
+      </div>
 
-          <div className="bg-white rounded-2xl shadow-md border border-[#ccc] overflow-hidden grid grid-cols-1 lg:grid-cols-2 gap-8 p-8 md:p-12 items-start">
-            
-            {/* COLUNA DA FOTO */}
-            <div className="w-full h-[350px] md:h-[450px] bg-gray-50 rounded-xl border border-gray-200 flex items-center justify-center p-6 relative sticky top-6">
-              <img 
-                src={imagemSrc} 
-                alt={produto.title} 
-                className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-md" 
-              />
-              <span className="absolute top-4 left-4 bg-brand-dark text-brand-yellow text-xs font-black uppercase py-1 px-3 rounded-md">
-                Linha Leve
-              </span>
+      <main className="space-y-12">
+        
+        {/* SEÇÃO PRINCIPAL DO PRODUTO (BUY BOX E GALERIA) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* Coluna Esquerda: Galeria */}
+          <div className="lg:col-span-7 flex flex-col md:flex-row gap-4 bg-white p-6 rounded-2xl border border-gray-100 shadow-xs">
+            <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto max-h-[500px] no-scrollbar">
+              {[produto.img_url, produto.img_url, produto.img_url].map((img, idx) => (
+                <button 
+                  key={idx}
+                  onClick={() => setImagemAtiva(img)}
+                  style={{
+                    borderColor: imagemAtiva === img ? corPrincipal : '#E5E7EB'
+                  }}
+                  className={`w-16 h-16 rounded-xl border-2 overflow-hidden bg-gray-50 shrink-0 transition-all cursor-pointer ${
+                    imagemAtiva === img ? 'shadow-sm' : 'opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <img src={img || 'https://via.placeholder.com/150'} alt="Thumb" className="w-full h-full object-contain" />
+                </button>
+              ))}
             </div>
 
-            {/* COLUNA DE INFORMAÇÕES COMPLETAS */}
-            <div className="flex flex-col space-y-6">
+            <div className="flex-1 bg-gray-50 rounded-2xl p-6 flex items-center justify-center relative min-h-[450px] md:min-h-[520px]">
+              <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white border border-gray-200 flex items-center justify-center text-gray-500 hover:text-red-500 shadow-xs cursor-pointer">
+                ❤️
+              </button>
+              <img 
+                src={imagemAtiva || produto.img_url || 'https://via.placeholder.com/400'} 
+                alt={produto.title} 
+                className="max-h-[450px] w-auto object-contain mix-blend-multiply" 
+              />
+            </div>
+          </div>
+
+          {/* Coluna Direita: Buy Box */}
+          <div className="lg:col-span-5 space-y-6">
+            <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-xs space-y-5">
               
-              <div>
-                {/* 1. TÍTULO DO PRODUTO EM PRIMEIRO LUGAR */}
-                <h1 className="text-2xl md:text-3xl lg:text-4xl font-black uppercase text-black leading-tight mb-4">
+              <div className="space-y-2">
+                <span className="text-xs text-gray-400">Ref: {produto.sku || 'N/A'}</span>
+                <h1 className="text-xl md:text-2xl font-black text-gray-900 tracking-tight leading-snug">
                   {produto.title}
                 </h1>
+                <p className="text-xs text-gray-500">
+                  Categoria: <span className="font-bold text-gray-800">{produto.categoria || 'Geral'}</span>
+                </p>
+              </div>
 
-                {/* 2. TAGS DE CÓDIGOS EQUIVALENTES (Wega, Tecfil, etc) */}
-                <div className="flex flex-wrap items-center gap-2 mb-6">
-                  <div className="inline-flex items-center px-3 py-1 rounded-full bg-yellow-50 border border-yellow-100">
-                    <span className="text-xs font-bold text-amber-700 tracking-wider">PROFILTER: {produto.procod}</span>
-                  </div>
-                  
-                  {produto.wega && (
-                    <div className="inline-flex items-center px-3 py-1 rounded-full bg-red-50 border border-red-100">
-                      <span className="text-xs font-bold text-red-700 tracking-wider">WEGA: {produto.wega}</span>
-                    </div>
-                  )}
-
-                  {produto.tecfil && (
-                    <div className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-100">
-                      <span className="text-xs font-bold text-blue-700 tracking-wider">TECFIL: {produto.tecfil}</span>
-                    </div>
-                  )}
-
-                  {produto.codvar && (
-                    <div className="inline-flex items-center px-3 py-2 rounded-full bg-gray-100 border border-gray-200">
-                      <span className="text-xs font-bold text-gray-600 tracking-wider">CÓDIGOS VARIÁVEIS: {produto.codvar}</span>
-                    </div>
-                  )}
+              {/* Seletor de Tamanhos */}
+              <div className="space-y-2 pt-2 border-t border-gray-100">
+                <div className="flex justify-between items-center text-xs">
+                  <span className="font-bold text-gray-700">Tamanho:</span>
+                  <button onClick={() => alert('Tabela de medidas padrão.')} style={{ color: corPrincipal }} className="font-bold hover:underline cursor-pointer">Tabela de medidas</button>
                 </div>
-                
-                {/* Descrição detalhada */}
-                <div className="text-gray-700 font-medium text-base leading-relaxed space-y-3">
-                  <p>{produto.description || "Filtro automotivo de alta performance desenvolvido sob rigorosos padrões de qualidade para garantir a máxima proteção e durabilidade ao sistema do veículo."}</p>
+                <div className="flex flex-wrap gap-2">
+                  {['P', 'M', 'G', 'GG'].map((tamanho) => (
+                    <button
+                      key={tamanho}
+                      onClick={() => setTamanhoSelecionado(tamanho)}
+                      style={{
+                        backgroundColor: tamanhoSelecionado === tamanho ? `${corPrincipal}15` : 'transparent',
+                        borderColor: tamanhoSelecionado === tamanho ? corPrincipal : '#E5E7EB',
+                        color: tamanhoSelecionado === tamanho ? corPrincipal : '#374151'
+                      }}
+                      className="w-11 h-11 rounded-xl border text-xs font-black transition-all cursor-pointer shadow-2xs"
+                    >
+                      {tamanho}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* BLOCO DE APLICAÇÕES DO VEÍCULO/MÁQUINA */}
-                {produto.applications && (
-                  <div className="mt-4 border-t border-gray-100 pt-4">
-                    <h3 className="text-sm font-bold text-brand-dark uppercase tracking-wider mb-3 flex items-center gap-2">
-                      <svg className="w-5 h-5 text-brand-yellow" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                      </svg>
-                      Aplicações
-                    </h3>
-                    
-                    <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-                      <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-                        {produto.applications}
-                      </p>
-                    </div>
-                  </div>
-)}
-
-              {/* Bloco de Estoque e Categoria */}
-              <div className="border-t border-b border-gray-200 py-4 space-y-2 bg-gray-50 px-4 rounded-xl">
-                <div className="flex justify-between text-sm">
-                  <span className="font-bold text-gray-500 uppercase">Disponibilidade:</span>
-                  <span className="font-extrabold text-green-600 uppercase">Em estoque (Rede de Distribuidores)</span>
-                </div>
-                <div className="flex justify-between text-sm">
-                  <span className="font-bold text-gray-500 uppercase">Categoria:</span>
-                  <span className="font-extrabold text-black uppercase">Filtro Automotivo de Alto Giro</span>
+              {/* Precificação */}
+              <div className="space-y-1 pt-2 border-t border-gray-100">
+                {produto.preco_promocional && (
+                  <span className="text-xs text-gray-400 line-through block">
+                    {formatarMoeda(produto.price)}
+                  </span>
+                )}
+                <div className="flex items-baseline gap-2">
+                  <span className="text-2xl md:text-3xl font-black text-gray-900">
+                    {formatarMoeda(produto.preco_promocional || produto.price)}
+                  </span>
+                  <span className="text-xs font-bold text-emerald-600">à vista</span>
                 </div>
               </div>
 
-              {/* Especificações Técnicas */}
-              {produto.specs && (
-                <div className="space-y-2">
-                  <h3 className="text-sm font-black text-black uppercase tracking-wider">Especificações Técnicas:</h3>
-                  <div className="bg-gray-50 p-4 rounded-xl border border-gray-200 text-sm text-gray-700 font-medium">
-                    {typeof produto.specs === 'object' ? (
-                      <ul className="space-y-1">
-                        {Object.entries(produto.specs).map(([key, value]) => (
-                          <li key={key} className="flex justify-between">
-                            <span className="font-bold uppercase text-gray-500">{key}:</span>
-                            <span className="text-black">{String(value)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p>{produto.specs}</p>
-                    )}
-                  </div>
-                </div>
-              )}
-
-              {/* BOTÕES DE AÇÃO ATUALIZADOS */}
-              <div className="space-y-3 pt-4 border-t border-gray-200">
-                
-                {/* NOVO SELETOR DE VARIAÇÕES (Ele embute o AddToCartButton dentro dele) */}
-                <ProductOptions produto={produto} />
-                
-                <Link 
-                  href="/catalogo"
-                  className="w-full bg-gray-100 text-gray-800 py-3 rounded-xl font-extrabold uppercase text-sm cursor-pointer transition-all duration-200 hover:bg-gray-200 flex items-center justify-center text-center mt-3"
+              {/* CTAs (Botões dinâmicos com a cor principal) */}
+              <div className="space-y-3 pt-2">
+                <button 
+                  onClick={adicionarAoCarrinho}
+                  style={{ backgroundColor: corPrincipal }}
+                  className="w-full text-white font-black text-sm py-4 rounded-xl transition-all hover:brightness-110 shadow-md uppercase tracking-wider cursor-pointer"
                 >
-                  Continuar Vendo o Catálogo
-                </Link>
+                  Comprar Agora
+                </button>
+                <button 
+                  onClick={adicionarAoCarrinho}
+                  style={{ color: corPrincipal, borderColor: corPrincipal }}
+                  className="w-full bg-white hover:bg-gray-50 border-2 font-black text-sm py-3.5 rounded-xl transition-all cursor-pointer shadow-2xs"
+                >
+                  Adicionar ao Carrinho
+                </button>
               </div>
 
             </div>
-
           </div>
 
         </div>
+
+        {/* DESCRIÇÃO E FICHA TÉCNICA */}
+        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-xs space-y-8">
+          <div>
+            <h2 className="text-xl font-black text-gray-900 tracking-tight mb-4">Descrição do produto</h2>
+            <p className="text-sm text-gray-600 leading-relaxed">
+              {produto.description || 'Produto de alta qualidade desenvolvido para atender às suas necessidades com durabilidade e conforto.'}
+            </p>
+          </div>
+
+          <div className="pt-6 border-t border-gray-100">
+            <h3 className="text-base font-bold text-gray-900 mb-4">Ficha Técnica</h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs text-gray-700 bg-gray-50 p-6 rounded-xl border border-gray-100">
+              <div className="space-y-3">
+                <p><b>Nome:</b> {produto.title}</p>
+                <p><b>Código SKU:</b> {produto.sku}</p>
+              </div>
+              <div className="space-y-3">
+                <p><b>Categoria:</b> {produto.categoria || 'Geral'}</p>
+                <p><b>Estoque:</b> {produto.estoque ?? 'Disponível'}</p>
+              </div>
+              <div className="space-y-3">
+                <p><b>Garantia:</b> 3 meses contra defeitos de fabricação</p>
+                <p><b>Origem:</b> Nacional</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* AVALIAÇÕES */}
+        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-xs space-y-8">
+          <h2 className="text-xl font-black text-gray-900 tracking-tight">Avaliações do produto</h2>
+          
+          <div className="flex flex-col md:flex-row gap-8 items-center bg-gray-50 p-6 rounded-2xl border border-gray-100">
+            <div className="text-center">
+              <span className="text-4xl font-black text-gray-900 block">{mediaNotas}</span>
+              <div className="text-yellow-500 my-1">★★★★★</div>
+              <span className="text-xs text-gray-500">Média entre {avaliacoes.length} opiniões</span>
+            </div>
+          </div>
+
+          {/* Formulário de Avaliação */}
+          <form onSubmit={enviarAvaliacao} className="bg-gray-50 p-6 rounded-xl border border-gray-200 space-y-4">
+            <h3 className="text-sm font-bold text-gray-900">Deixe sua avaliação sobre o produto:</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <input 
+                type="text" 
+                placeholder="Seu Nome" 
+                value={nomeCliente} 
+                onChange={(e) => setNomeCliente(e.target.value)} 
+                className="border border-gray-300 p-2.5 rounded-lg text-xs bg-white focus:outline-none"
+                required
+              />
+              <select 
+                value={novaNota} 
+                onChange={(e) => setNovaNota(Number(e.target.value))}
+                className="border border-gray-300 p-2.5 rounded-lg text-xs bg-white focus:outline-none"
+              >
+                <option value={5}>⭐⭐⭐⭐⭐ (5 - Excelente)</option>
+                <option value={4}>⭐⭐⭐⭐ (4 - Bom)</option>
+                <option value={3}>⭐⭐⭐ (3 - Regular)</option>
+                <option value={2}>⭐⭐ (2 - Ruim)</option>
+                <option value={1}>⭐ (1 - Péssimo)</option>
+              </select>
+            </div>
+            <textarea 
+              placeholder="Escreva seu comentário..." 
+              value={novoComentario} 
+              onChange={(e) => setNovoComentario(e.target.value)} 
+              rows={3} 
+              className="w-full border border-gray-300 p-2.5 rounded-lg text-xs bg-white focus:outline-none"
+              required
+            ></textarea>
+            <button 
+              type="submit" 
+              style={{ backgroundColor: corPrincipal }}
+              className="text-white text-xs font-bold px-5 py-2.5 rounded-lg hover:brightness-110 cursor-pointer transition-all"
+            >
+              Enviar Avaliação
+            </button>
+          </form>
+
+          {/* Lista de Avaliações */}
+          <div className="space-y-4">
+            {avaliacoes.length === 0 ? (
+              <p className="text-xs text-gray-400 text-center py-4">Ainda não há avaliações para este produto. Seja o primeiro a avaliar!</p>
+            ) : (
+              avaliacoes.map((av, idx) => (
+                <div key={idx} className="p-4 bg-white rounded-xl border border-gray-100 text-xs space-y-1">
+                  <div className="flex justify-between">
+                    <span className="font-bold text-gray-900">{av.nome}</span>
+                    <span className="text-gray-400">{av.data}</span>
+                  </div>
+                  <div className="text-yellow-500">{'★'.repeat(av.nota)}{'☆'.repeat(5 - av.nota)}</div>
+                  <p className="text-gray-600 pt-1">{av.comentario}</p>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* PERGUNTAS E RESPOSTAS */}
+        <div className="bg-white p-8 rounded-2xl border border-gray-100 shadow-xs space-y-6">
+          <div className="flex justify-between items-center">
+            <h2 className="text-xl font-black text-gray-900 tracking-tight">Perguntas e respostas</h2>
+            <button 
+              onClick={() => setIsAdmin(!isAdmin)} 
+              className="text-[10px] bg-gray-100 hover:bg-gray-200 text-gray-600 px-3 py-1.5 rounded-lg font-bold transition-colors cursor-pointer"
+            >
+              {isAdmin ? 'Modo Admin Ativo (Clique para sair)' : 'Entrar como Admin (Simulação)'}
+            </button>
+          </div>
+
+          <form onSubmit={enviarPergunta} className="flex gap-2 max-w-xl">
+            <input 
+              type="text" 
+              placeholder="Faça uma pergunta sobre o produto..." 
+              value={novaPergunta}
+              onChange={(e) => setNovaPergunta(e.target.value)}
+              className="flex-1 border border-gray-200 p-3 rounded-xl text-xs focus:outline-none"
+            />
+            <button 
+              type="submit" 
+              style={{ backgroundColor: corPrincipal }}
+              className="text-white font-bold text-xs px-6 rounded-xl hover:brightness-110 cursor-pointer transition-all"
+            >
+              Perguntar
+            </button>
+          </form>
+
+          <div className="space-y-4 pt-2">
+            {perguntas.length === 0 ? (
+              <p className="text-xs text-gray-400 text-center py-6">Nenhuma pergunta realizada ainda.</p>
+            ) : (
+              perguntas.map((p) => (
+                <div key={p.id} className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-xs space-y-2">
+                  <p className="font-bold text-gray-800">👤 Pergunta: {p.pergunta}</p>
+                  
+                  {p.resposta ? (
+                    <p className="p-3 rounded-lg border" style={{ color: corPrincipal, backgroundColor: `${corPrincipal}10`, borderColor: `${corPrincipal}30` }}>
+                      <b>Resposta da Loja (ADM):</b> {p.resposta}
+                    </p>
+                  ) : (
+                    <p className="text-gray-400 italic">Aguardando resposta do lojista...</p>
+                  )}
+
+                  {isAdmin && !p.resposta && (
+                    <div className="pt-2 flex gap-2">
+                      <input 
+                        type="text" 
+                        placeholder="Digite a resposta oficial do lojista..." 
+                        id={`resp-${p.id}`}
+                        className="flex-1 border border-emerald-300 p-2 rounded-lg text-xs bg-white focus:outline-none"
+                      />
+                      <button 
+                        type="button"
+                        onClick={() => {
+                          const input = document.getElementById(`resp-${p.id}`) as HTMLInputElement;
+                          if (input && input.value) responderPergunta(p.id, input.value);
+                        }}
+                        className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg cursor-pointer"
+                      >
+                        Responder como ADM
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        {/* PRODUTOS RELACIONADOS */}
+        <div className="space-y-6">
+          <h2 className="text-xl font-black text-gray-900 tracking-tight">Produtos relacionados</h2>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
+            {produtosRelacionados.slice(0, 4).map((p) => (
+              <Link 
+                key={p.id} 
+                href={`/produto/${p.id}`} 
+                className="bg-white p-4 rounded-2xl border border-gray-100 shadow-xs hover:shadow-md transition-all flex flex-col justify-between group"
+              >
+                <div>
+                  <div className="h-48 bg-gray-50 rounded-xl mb-4 flex items-center justify-center overflow-hidden p-4">
+                    <img src={p.img_url || 'https://via.placeholder.com/150'} alt={p.title} className="max-h-full max-w-full object-contain mix-blend-multiply group-hover:scale-105 transition-transform" />
+                  </div>
+                  <h3 className="text-xs font-bold text-gray-800 line-clamp-2">{p.title}</h3>
+                </div>
+                <div className="mt-4 pt-3 border-t border-gray-50">
+                  <span className="text-sm font-black text-gray-900 block">{formatarMoeda(p.price || 0)}</span>
+                </div>
+              </Link>
+            ))}
+          </div>
+        </div>
+
       </main>
-
-      {/* BOTÃO WHATSAPP FLUTUANTE */}
-      <a href="https://wa.me/5541992681533" className="fixed bottom-5 right-5 lg:bottom-[30px] lg:right-[30px] w-[50px] h-[50px] lg:w-[60px] lg:h-[60px] bg-brand-wpp rounded-full flex items-center justify-center shadow-[2px_4px_15px_rgba(0,0,0,0.2)] z-[50] transition-all duration-300 hover:scale-110 hover:shadow-[2px_6px_20px_rgba(0,0,0,0.3)] animate-[pulse-whatsapp_2s_infinite] hover:animate-none" target="_blank" rel="noopener noreferrer" aria-label="Atendimento via WhatsApp">
-        <img src="/img/icon-whatsapp.png" alt="WhatsApp" loading="lazy" className="w-[28px] h-[28px] lg:w-[35px] lg:h-[35px] object-contain block" />
-      </a>
-
     </div>
   );
 }

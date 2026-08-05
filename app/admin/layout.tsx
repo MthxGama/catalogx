@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/src/lib/supabase';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import React from 'react';
 
 export default function AdminLayout({
   children,
@@ -34,7 +35,7 @@ export default function AdminLayout({
       items: [
         { 
           nome: 'Meus Produtos', 
-          link: '/admin', 
+          link: '/admin/meus-produtos', // Ajustado para a rota correta
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
         },
         { 
@@ -65,7 +66,7 @@ export default function AdminLayout({
         },
         { 
           nome: 'Regras B2B', 
-          link: '/admin/regras',
+          link: '/admin/regras-b2b',
           badge: 'Pro', 
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M10.5 6h9.75M10.5 6a1.5 1.5 0 11-3 0m3 0a1.5 1.5 0 10-3 0M3.75 6H7.5m3 12h9.75m-9.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-3.75 0H7.5m9-6h3.75m-3.75 0a1.5 1.5 0 01-3 0m3 0a1.5 1.5 0 00-3 0m-9.75 0h9.75" /></svg>
         },
@@ -82,18 +83,18 @@ export default function AdminLayout({
       items: [
         { 
           nome: 'Aparência', 
-          link: '/admin/configuracoes', 
+          link: '/admin/aparencia', 
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.879-5.818a1.5 1.5 0 00-2.112-2.112l-5.818 3.879a15.995 15.995 0 00-4.648 4.764m3.42 3.42a6.68 6.68 0 01-3.42-3.42" /></svg>
         },
         { 
           nome: 'Tags & Pixels', 
-          link: '/admin/pixels',
+          link: '/admin/tags-pixels',
           badge: 'Pro', 
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" /></svg>
         },
         { 
           nome: 'QR Code', 
-          link: '/admin/qrcode', 
+          link: '/admin/qr-code', 
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.75 3.75v4.5h4.5v-4.5h-4.5zM15.75 3.75v4.5h4.5v-4.5h-4.5zM3.75 15.75v4.5h4.5v-4.5h-4.5zM15.75 15.75h4.5v4.5h-4.5zM12 7.5h1.5v1.5H12zM12 15h1.5v1.5H12zM7.5 12h1.5v1.5H7.5zM15 12h1.5v1.5H15zM10.5 10.5h3v3h-3z" /></svg>
         },
       ]
@@ -137,27 +138,10 @@ export default function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-[#F8F9FA] font-sans">
+    // CONTÊINER PRINCIPAL: Trava a tela inteira, impede rolagens globais e divide o espaço com flex
+    <div className="flex h-screen w-full bg-[#F8F9FA] overflow-hidden font-sans">
       
-      {/* CABEÇALHO MOBILE (Permanece no topo ao rolar no celular) */}
-      <div className="md:hidden bg-white border-b border-gray-100 p-4 flex justify-between items-center z-20 sticky top-0 shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold">C</div>
-          <span className="font-bold text-gray-800">CatalogX</span>
-        </div>
-        <button 
-          onClick={() => setIsMobileOpen(!isMobileOpen)}
-          className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg focus:outline-none"
-        >
-          {isMobileOpen ? (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
-          ) : (
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
-          )}
-        </button>
-      </div>
-
-      {/* OVERLAY ESCURO NO MOBILE (Fecha o menu ao clicar fora dele) */}
+      {/* OVERLAY ESCURO NO MOBILE */}
       {isMobileOpen && (
         <div 
           className="fixed inset-0 bg-black/30 z-30 md:hidden transition-opacity"
@@ -165,17 +149,16 @@ export default function AdminLayout({
         />
       )}
 
-      {/* MENU LATERAL (SIDEBAR) - AGORA FIXO/TRAVADO (fixed, inset-y-0) */}
+      {/* MENU LATERAL (SIDEBAR) */}
       <aside className={`
-        fixed inset-y-0 left-0 z-40 w-[260px] bg-white border-r border-gray-100 flex flex-col h-screen transform transition-transform duration-300 ease-in-out
-        ${isMobileOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+        fixed inset-y-0 left-0 z-40 w-[260px] flex-shrink-0 bg-white border-r border-gray-100 flex flex-col h-full transform transition-transform duration-300 ease-in-out
+        md:relative md:translate-x-0
+        ${isMobileOpen ? 'translate-x-0' : '-translate-x-full'}
       `}>
         {/* LOGO */}
         <div className="flex h-20 flex-shrink-0 items-center px-8 border-b border-gray-100 md:border-none">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-black text-sm">
-              C
-            </div>
+            <div className="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-black text-sm">C</div>
             <span className="font-bold text-xl text-gray-900 tracking-tight">CatalogX</span>
           </div>
         </div>
@@ -209,14 +192,10 @@ export default function AdminLayout({
                         </span>
                         {item.nome}
                       </div>
-
                       {item.badge && (
                         <span className={`
                           text-[10px] font-medium px-2 py-[2px] rounded-md border
-                          ${item.badge === 'Pro' 
-                            ? 'bg-amber-50/50 border-amber-200 text-amber-700' 
-                            : 'bg-blue-50/50 border-blue-200 text-blue-700'
-                          }
+                          ${item.badge === 'Pro' ? 'bg-amber-50/50 border-amber-200 text-amber-700' : 'bg-blue-50/50 border-blue-200 text-blue-700'}
                         `}>
                           {item.badge}
                         </span>
@@ -229,12 +208,10 @@ export default function AdminLayout({
           ))}
         </nav>
 
-        {/* ÁREA DO USUÁRIO / RODAPÉ */}
+        {/* RODAPÉ DO MENU LATERAL */}
         <div className="p-4 border-t border-gray-100 flex-shrink-0">
           <div className="flex items-center gap-3 px-4 py-3">
-            <div className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-500 font-bold text-sm">
-              AD
-            </div>
+            <div className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-500 font-bold text-sm">AD</div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-gray-900 truncate">Administrador</p>
               <Link href="/" target="_blank" className="text-xs text-gray-500 hover:text-emerald-600 truncate transition-colors">
@@ -255,13 +232,31 @@ export default function AdminLayout({
         </div>
       </aside>
 
-      {/* CONTEÚDO PRINCIPAL (Agora possui margin-left no desktop para não ficar embaixo da sidebar) */}
-      <main className="md:ml-[260px] min-h-screen flex-1 w-full max-w-full overflow-x-hidden p-4 md:p-8">
-        <div className="max-w-6xl mx-auto">
+      {/* ÁREA DA DIREITA (Onde as páginas aparecem) */}
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
+        
+        {/* CABEÇALHO MOBILE */}
+        <header className="md:hidden bg-white border-b border-gray-100 p-4 flex justify-between items-center flex-shrink-0 shadow-sm z-20">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold">C</div>
+            <span className="font-bold text-gray-800">CatalogX</span>
+          </div>
+          <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg focus:outline-none">
+            {isMobileOpen ? (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+            ) : (
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+            )}
+          </button>
+        </header>
+
+        {/* CONTEÚDO PRINCIPAL (Única área que vai rolar) */}
+        <main className="flex-1 overflow-y-auto">
           {children}
-        </div>
-      </main>
-      
+        </main>
+
+      </div>
+
     </div>
   );
 }
