@@ -22,7 +22,7 @@ export default function HomePublica() {
         .from('store_settings')
         .select('*')
         .limit(1)
-        .maybeSingle(); // Modificado para maybeSingle para evitar erro 406
+        .maybeSingle();
 
       if (settingsError) {
         console.error('Erro ao buscar store_settings. O RLS pode estar bloqueando:', settingsError);
@@ -31,11 +31,9 @@ export default function HomePublica() {
       if (settings) {
         setStoreName(settings.nome_loja || 'Meu Catálogo');
         
-        // Verificação robusta para garantir que os banners são um array válido
         if (Array.isArray(settings.banners) && settings.banners.length > 0) {
           setBanners(settings.banners);
         } else if (typeof settings.banners === 'string') {
-          // Caso o banco devolva como string (JSON)
           try {
             const parsedBanners = JSON.parse(settings.banners);
             if (Array.isArray(parsedBanners) && parsedBanners.length > 0) {
@@ -89,8 +87,8 @@ export default function HomePublica() {
   return (
     <div className="min-h-screen bg-[#F8F9FA] text-gray-800 font-sans">
       
-      {/* 3. BANNER DINÂMICO (Até 3 banners cadastrados na Aparência) */}
-      <section className="max-w-[1500px] mx-auto px-4 lg:px-[5%] mt-6">
+      {/* BANNER DINÂMICO (Espaçamento superior ajustado para colar no cabeçalho) */}
+      <section className="max-w-[1500px] mx-auto px-4 lg:px-[5%] pt-4">
         <div className="w-full h-72 md:h-96 rounded-2xl overflow-hidden shadow-md relative bg-gray-900">
           
           {banners.length > 0 ? (
@@ -105,7 +103,6 @@ export default function HomePublica() {
               </div>
             ))
           ) : (
-            /* Banner padrão caso o lojista não tenha enviado nenhum na Aparência */
             <div className="absolute inset-0 bg-gradient-to-r from-emerald-800 to-teal-900 flex items-center justify-center text-white p-8 text-center">
               <div>
                 <h1 className="text-3xl md:text-4xl font-black tracking-tight mb-2">Bem-vindo à {storeName}</h1>
@@ -114,7 +111,6 @@ export default function HomePublica() {
             </div>
           )}
 
-          {/* Indicadores de paginação do carrossel (bolinhas) */}
           {banners.length > 1 && (
             <div className="absolute bottom-4 left-0 right-0 z-20 flex justify-center gap-2">
               {banners.map((_, index) => (
@@ -146,17 +142,41 @@ export default function HomePublica() {
                   className="bg-white rounded-xl border border-gray-100 p-3 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between group cursor-pointer"
                 >
                   <div>
-                    <div className="h-36 bg-gray-50 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
+                    <div className="relative aspect-square w-full bg-gray-50 rounded-lg mb-3 overflow-hidden">
                       {p.img_url ? (
-                        <img src={p.img_url} alt={p.title} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+                        <img 
+                          src={p.img_url} 
+                          alt={p.title} 
+                          className="absolute inset-0 w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
+                        />
                       ) : (
-                        <span className="text-xs text-gray-400">Sem foto</span>
+                        <div className="flex items-center justify-center h-full">
+                          <span className="text-xs text-gray-400">Sem foto</span>
+                        </div>
                       )}
                     </div>
                     <h3 className="text-xs font-bold text-gray-800 line-clamp-2 group-hover:text-emerald-600 transition-colors">{p.title}</h3>
                   </div>
                   <div className="mt-3 pt-2 border-t border-gray-50">
-                    <span className="text-sm font-black text-gray-900 block">{p.price ? formatarMoeda(p.price) : 'Sob Consulta'}</span>
+                    {p.preco_promocional && p.price && p.price > p.preco_promocional ? (
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] text-gray-400 line-through">
+                            {formatarMoeda(p.price)}
+                          </span>
+                          <span className="bg-[#ccff00] text-black font-black text-[10px] px-1.5 py-0.5 rounded shadow-2xs">
+                            {Math.round(((p.price - p.preco_promocional) / p.price) * 100)}% OFF
+                          </span>
+                        </div>
+                        <span className="text-sm font-black text-gray-900 block">
+                          {formatarMoeda(p.preco_promocional)}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-sm font-black text-gray-900 block">
+                        {p.price ? formatarMoeda(p.price) : 'Sob Consulta'}
+                      </span>
+                    )}
                   </div>
                 </Link>
               ))}
@@ -176,17 +196,41 @@ export default function HomePublica() {
                   className="bg-white rounded-xl border border-gray-100 p-3 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between group cursor-pointer"
                 >
                   <div>
-                    <div className="h-36 bg-gray-50 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
+                    <div className="relative aspect-square w-full bg-gray-50 rounded-lg mb-3 overflow-hidden">
                       {p.img_url ? (
-                        <img src={p.img_url} alt={p.title} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+                        <img 
+                          src={p.img_url} 
+                          alt={p.title} 
+                          className="absolute inset-0 w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
+                        />
                       ) : (
-                        <span className="text-xs text-gray-400">Sem foto</span>
+                        <div className="flex items-center justify-center h-full">
+                          <span className="text-xs text-gray-400">Sem foto</span>
+                        </div>
                       )}
                     </div>
                     <h3 className="text-xs font-bold text-gray-800 line-clamp-2 group-hover:text-emerald-600 transition-colors">{p.title}</h3>
                   </div>
                   <div className="mt-3 pt-2 border-t border-gray-50">
-                    <span className="text-sm font-black text-gray-900 block">{p.price ? formatarMoeda(p.price) : 'Sob Consulta'}</span>
+                    {p.preco_promocional && p.price && p.price > p.preco_promocional ? (
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] text-gray-400 line-through">
+                            {formatarMoeda(p.price)}
+                          </span>
+                          <span className="bg-[#ccff00] text-black font-black text-[10px] px-1.5 py-0.5 rounded shadow-2xs">
+                            {Math.round(((p.price - p.preco_promocional) / p.price) * 100)}% OFF
+                          </span>
+                        </div>
+                        <span className="text-sm font-black text-gray-900 block">
+                          {formatarMoeda(p.preco_promocional)}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-sm font-black text-gray-900 block">
+                        {p.price ? formatarMoeda(p.price) : 'Sob Consulta'}
+                      </span>
+                    )}
                   </div>
                 </Link>
               ))}
@@ -206,17 +250,41 @@ export default function HomePublica() {
                   className="bg-white rounded-xl border border-gray-100 p-3 shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between group cursor-pointer"
                 >
                   <div>
-                    <div className="h-36 bg-gray-50 rounded-lg mb-3 flex items-center justify-center overflow-hidden">
+                    <div className="relative aspect-square w-full bg-gray-50 rounded-lg mb-3 overflow-hidden">
                       {p.img_url ? (
-                        <img src={p.img_url} alt={p.title} className="max-h-full max-w-full object-contain group-hover:scale-105 transition-transform" />
+                        <img 
+                          src={p.img_url} 
+                          alt={p.title} 
+                          className="absolute inset-0 w-full h-full object-cover mix-blend-multiply group-hover:scale-105 transition-transform duration-500" 
+                        />
                       ) : (
-                        <span className="text-xs text-gray-400">Sem foto</span>
+                        <div className="flex items-center justify-center h-full">
+                          <span className="text-xs text-gray-400">Sem foto</span>
+                        </div>
                       )}
                     </div>
                     <h3 className="text-xs font-bold text-gray-800 line-clamp-2 group-hover:text-emerald-600 transition-colors">{p.title}</h3>
                   </div>
                   <div className="mt-3 pt-2 border-t border-gray-50">
-                    <span className="text-sm font-black text-gray-900 block">{p.price ? formatarMoeda(p.price) : 'Sob Consulta'}</span>
+                    {p.preco_promocional && p.price && p.price > p.preco_promocional ? (
+                      <div className="space-y-0.5">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[11px] text-gray-400 line-through">
+                            {formatarMoeda(p.price)}
+                          </span>
+                          <span className="bg-[#ccff00] text-black font-black text-[10px] px-1.5 py-0.5 rounded shadow-2xs">
+                            {Math.round(((p.price - p.preco_promocional) / p.price) * 100)}% OFF
+                          </span>
+                        </div>
+                        <span className="text-sm font-black text-gray-900 block">
+                          {formatarMoeda(p.preco_promocional)}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-sm font-black text-gray-900 block">
+                        {p.price ? formatarMoeda(p.price) : 'Sob Consulta'}
+                      </span>
+                    )}
                   </div>
                 </Link>
               ))}

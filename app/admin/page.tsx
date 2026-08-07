@@ -7,6 +7,9 @@ import Link from 'next/link';
 export default function MeusProdutos() {
   const [produtos, setProdutos] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [sobreTitulo, setSobreTitulo] = useState('');
+  const [sobreTexto, setSobreTexto] = useState('');
+  const [sobreImagem, setSobreImagem] = useState('');
 
   const fetchProdutos = async () => {
     setLoading(true);

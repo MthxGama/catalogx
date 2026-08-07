@@ -28,7 +28,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="bg-loja-primaria text-white py-[60px] w-full mt-10 border-t-[15px] border-brand-yellow">
+    <footer className="bg-loja-primaria text-white py-[60px] w-full  border-brand-yellow">
       <div className="w-full max-w-[1500px] mx-auto px-4 lg:px-[5%] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.2fr_1fr] gap-10 text-[0.9rem]">
         
         {/* Coluna 1 */}
@@ -70,6 +70,7 @@ export default function Footer() {
             <li className="mb-4"><Link href="/duvidas-frequentes" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Dúvidas Frequentes</Link></li>
             <li className="mb-4"><Link href="/trocas-e-devolucoes" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Trocas e devoluções</Link></li>
             <li className="mb-4"><Link href="/fale-conosco" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Fale Conosco</Link></li>
+            <li className="mb-4"><Link href="/quem-somos" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Quem Somos</Link></li>
           </ul>
         </nav>
 

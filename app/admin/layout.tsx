@@ -35,7 +35,7 @@ export default function AdminLayout({
       items: [
         { 
           nome: 'Meus Produtos', 
-          link: '/admin/meus-produtos', // Ajustado para a rota correta
+          link: '/admin/meus-produtos', 
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" /></svg>
         },
         { 
@@ -87,6 +87,11 @@ export default function AdminLayout({
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.53 16.122a3 3 0 00-5.78 1.128 2.25 2.25 0 01-2.4 2.245 4.5 4.5 0 008.4-2.245c0-.399-.078-.78-.22-1.128zm0 0a15.998 15.998 0 003.388-1.62m-5.043-.025a15.994 15.994 0 011.622-3.395m3.42 3.42a15.995 15.995 0 004.764-4.648l3.879-5.818a1.5 1.5 0 00-2.112-2.112l-5.818 3.879a15.995 15.995 0 00-4.648 4.764m3.42 3.42a6.68 6.68 0 01-3.42-3.42" /></svg>
         },
         { 
+          nome: 'Quem Somos', 
+          link: '/admin/quem-somos', 
+          icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M15 6.75h2.25v.75h-2.25v-.75zm0 3h2.25v.75h-2.25v-.75zm0 3h2.25v.75h-2.25v-.75z" /></svg>
+        },
+        { 
           nome: 'Tags & Pixels', 
           link: '/admin/tags-pixels',
           badge: 'Pro', 
@@ -126,13 +131,24 @@ export default function AdminLayout({
           icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M14.25 9.75L16.5 12l-2.25 2.25m-4.5 0L7.5 12l2.25-2.25M6 20.25h12A2.25 2.25 0 0020.25 18V6A2.25 2.25 0 0018 3.75H6A2.25 2.25 0 003.75 6v12A2.25 2.25 0 006 20.25z" /></svg>
         },
       ]
+    },
+    {
+      titulo: 'TREINAMENTO',
+      items: [
+        { 
+          nome: 'Uni X', 
+          link: '/admin/uni-x', 
+          badge: 'Novo',
+          icone: <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M4.26 10.147a60.436 60.436 0 0014.476 0l-7.238 3.619-7.238-3.619zm0 0l2.22-1.11m-2.22 1.11v5.728c0 .21.127.4.316.49 1.57.734 3.738 1.258 5.664 1.258s4.094-.524 5.664-1.258a.546.546 0 00.316-.49V10.147m-11.958 0v2.793" /></svg>
+        }
+      ]
     }
   ];
 
   if (status === 'loading') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-emerald-500 border-solid"></div>
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-blue-500 border-solid"></div>
       </div>
     );
   }
@@ -158,7 +174,7 @@ export default function AdminLayout({
         {/* LOGO */}
         <div className="flex h-20 flex-shrink-0 items-center px-8 border-b border-gray-100 md:border-none">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-black text-sm">C</div>
+            <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-black text-sm">C</div>
             <span className="font-bold text-xl text-gray-900 tracking-tight">CatalogX</span>
           </div>
         </div>
@@ -181,13 +197,13 @@ export default function AdminLayout({
                       className={`
                         flex items-center justify-between px-4 py-2.5 rounded-lg text-sm transition-all duration-200
                         ${isActive 
-                          ? 'bg-emerald-50 text-emerald-700 font-medium' 
+                          ? 'bg-blue-50 text-blue-700 font-medium' 
                           : 'text-gray-500 font-medium hover:bg-gray-50 hover:text-gray-900'
                         }
                       `}
                     >
                       <div className="flex items-center gap-3">
-                        <span className={`${isActive ? 'text-emerald-600' : 'text-gray-400'}`}>
+                        <span className={`${isActive ? 'text-blue-600' : 'text-gray-400'}`}>
                           {item.icone}
                         </span>
                         {item.nome}
@@ -195,7 +211,9 @@ export default function AdminLayout({
                       {item.badge && (
                         <span className={`
                           text-[10px] font-medium px-2 py-[2px] rounded-md border
-                          ${item.badge === 'Pro' ? 'bg-amber-50/50 border-amber-200 text-amber-700' : 'bg-blue-50/50 border-blue-200 text-blue-700'}
+                          ${item.badge === 'Novo' ? 'bg-purple-50/50 border-purple-200 text-purple-700' : 
+                            item.badge === 'Pro' ? 'bg-amber-50/50 border-amber-200 text-amber-700' : 
+                            'bg-blue-50/50 border-blue-200 text-blue-700'}
                         `}>
                           {item.badge}
                         </span>
@@ -214,7 +232,7 @@ export default function AdminLayout({
             <div className="w-9 h-9 rounded-full bg-gray-50 border border-gray-200 flex items-center justify-center text-gray-500 font-bold text-sm">AD</div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-bold text-gray-900 truncate">Administrador</p>
-              <Link href="/" target="_blank" className="text-xs text-gray-500 hover:text-emerald-600 truncate transition-colors">
+              <Link href="/" target="_blank" className="text-xs text-gray-500 hover:text-blue-600 truncate transition-colors">
                 Ver catálogo ↗
               </Link>
             </div>
@@ -238,7 +256,7 @@ export default function AdminLayout({
         {/* CABEÇALHO MOBILE */}
         <header className="md:hidden bg-white border-b border-gray-100 p-4 flex justify-between items-center flex-shrink-0 shadow-sm z-20">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center font-bold">C</div>
+            <div className="w-8 h-8 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center font-bold">C</div>
             <span className="font-bold text-gray-800">CatalogX</span>
           </div>
           <button onClick={() => setIsMobileOpen(!isMobileOpen)} className="p-2 text-gray-500 hover:bg-gray-50 rounded-lg focus:outline-none">

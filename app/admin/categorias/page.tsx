@@ -47,7 +47,8 @@ export default function CategoriasPage() {
       .single();
 
     if (error) {
-      alert('Erro ao adicionar categoria.');
+      console.error('ERRO DETALHADO DO SUPABASE:', error);
+      alert(`Erro no banco de dados: ${error.message} (Código: ${error.code})`);
     } else if (data) {
       setCategorias([...categorias, data].sort((a, b) => a.nome.localeCompare(b.nome)));
       setNovaCategoria(''); // Limpa o campo

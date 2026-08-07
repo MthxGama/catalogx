@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 interface GerenciadorVariacoesProps {
   variacoesIniciais?: any;
@@ -8,17 +8,20 @@ interface GerenciadorVariacoesProps {
 }
 
 export default function GerenciadorVariacoes({ variacoesIniciais, onChange }: GerenciadorVariacoesProps) {
-  const [grupos, setGrupos] = useState<{ nome: string; opcoes: any[] }[]>([]);
-
-  useEffect(() => {
+  
+  // 1. A CORREÇÃO ESTÁ AQUI: Inicializamos o estado apenas 1 VEZ, lendo as props iniciais.
+  // Isso quebra o "loop infinito" de recarregar as caixas de texto a cada letra digitada.
+  const [grupos, setGrupos] = useState<{ nome: string; opcoes: any[] }[]>(() => {
     if (variacoesIniciais && typeof variacoesIniciais === 'object') {
-      const gruposFormatados = Object.keys(variacoesIniciais).map(chave => ({
+      return Object.keys(variacoesIniciais).map(chave => ({
         nome: chave,
         opcoes: variacoesIniciais[chave]
       }));
-      setGrupos(gruposFormatados);
     }
-  }, [variacoesIniciais]);
+    return [];
+  });
+
+  // O useEffect foi completamente removido!
 
   const notificarMudanca = (novosGrupos: any[]) => {
     const jsonFinal: any = {};

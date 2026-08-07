@@ -67,11 +67,39 @@ export default function NovoProduto() {
     const formatarMoeda = (valor: string) => valor ? parseFloat(valor.replace(',', '.')) : null;
     const atributosLimpos = atributos.filter(attr => attr.nome.trim() !== '' && attr.valor.trim() !== '');
 
+    // --- LÓGICA DE SINCRONIZAÇÃO DE CATEGORIA ---
+    let categoriaFinal = categoria ? categoria.trim() : null;
+
+    if (categoriaFinal) {
+      // Verifica se a categoria já existe
+      const { data: categoriaExistente, error: catError } = await supabase
+        .from('categories')
+        .select('*')
+        .ilike('nome', categoriaFinal) // Busca ignorando maiúsculas/minúsculas
+        .maybeSingle();
+
+      if (catError) {
+        console.error('Erro ao verificar categoria:', catError);
+      }
+
+      // Se a categoria não existir, insere na tabela 'categories' automaticamente
+      if (!categoriaExistente) {
+        const { error: insertCatError } = await supabase
+          .from('categories')
+          .insert([{ nome: categoriaFinal }]);
+
+        if (insertCatError) {
+          console.error('Erro ao cadastrar nova categoria automaticamente:', insertCatError);
+        }
+      }
+    }
+    // --------------------------------------------
+
     const { error } = await supabase.from('products').insert([
       {
         title,
         sku, 
-        categoria: categoria || null,
+        categoria: categoriaFinal, // Usa a categoria limpa
         status,
         price: formatarMoeda(price),
         preco_promocional: formatarMoeda(precoPromocional),
