@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CatalogX
+
+White-label digital catalog and WhatsApp quotation platform built with **Next.js 16 (App Router)**, **React 19**, **Tailwind CSS v4**, **Zustand**, and **Supabase**.
+
+## Features
+
+- **Dynamic White-Label Storefront**: Custom store name, logo, primary/background hex colors, hero banners, and institutional pages loaded server-side and shared via `StoreProvider`.
+- **Product Catalog & Search**: Server-rendered catalog with category filtering, search by name/SKU/category, pagination, promotional `% OFF` badges, product variations (text buttons and color/image swatches with out-of-stock state), and dynamic SEO metadata.
+- **Quotation Cart & WhatsApp Checkout**: Persistent Zustand cart (`catalogx-cart-storage`) keyed by product + selected variations, automatic B2B rules (percentage discounts & minimum order validation), Pix payment info, and server-side order recording via `/api/pedidos` with optional webhook dispatch.
+- **Protected Admin Panel (`/admin`)**: Server-side authentication guard in `proxy.ts` (`@supabase/ssr` + `getUser()`) plus client session verification, product CRUD with image uploads, bulk CSV import (`,` and `;` delimited with quoted fields), categories, B2B rules, tracking pixels (GA4, GTM, Meta Pixel), WhatsApp settings, QR Code generator, and order dashboard.
 
 ## Getting Started
 
-First, run the development server:
+1. Copy `.env.example` to `.env.local` and fill in your Supabase credentials:
+   ```bash
+   cp .env.example .env.local
+   ```
+2. Apply the reference database tables and RLS policies in [supabase/schema.sql](./supabase/schema.sql) using the Supabase SQL Editor.
+3. Install dependencies and start the dev server:
+   ```bash
+   npm install
+   npm run dev
+   ```
+4. Open [http://localhost:3000](http://localhost:3000) for the storefront and [http://localhost:3000/login](http://localhost:3000/login) for the admin panel.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Scripts
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- `npm run dev` — Start development server
+- `npm run build` — Create production build
+- `npm run start` — Start production server
+- `npm run lint` — Run ESLint

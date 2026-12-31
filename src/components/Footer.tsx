@@ -1,127 +1,167 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
-import { supabase } from '@/src/lib/supabase'; 
-// Importando os ícones do React Icons (FontAwesome)
-import { FaFacebook, FaInstagram, FaLinkedin, FaWhatsapp, FaPhone, FaEnvelope, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaWhatsapp, FaClock } from 'react-icons/fa';
+import { useStore } from '@/src/components/StoreProvider';
+import { buildWhatsappUrl, formatWhatsappDisplay } from '@/src/lib/format';
 
 export default function Footer() {
-  const [logoUrl, setLogoUrl] = useState<string | null>('/img/logo-branca.png');
-  const [nomeLoja, setNomeLoja] = useState<string>('Profilter');
+  const {
+    logoUrl,
+    nomeLoja,
+    corPrincipal,
+    whatsapp,
+    mensagemPadrao,
+    horarioAtendimento,
+    sobreTexto,
+  } = useStore();
 
-  useEffect(() => {
-    const fetchSettings = async () => {
-      const { data, error } = await supabase
-        .from('store_settings')
-        .select('logo_url, nome_loja')
-        .limit(1)
-        .single();
-
-      if (!error && data) {
-        if (data.logo_url) setLogoUrl(data.logo_url);
-        if (data.nome_loja) setNomeLoja(data.nome_loja);
-      }
-    };
-
-    fetchSettings();
-  }, []);
+  const wppHref = buildWhatsappUrl(whatsapp, mensagemPadrao);
+  const wppDisplay = formatWhatsappDisplay(whatsapp);
+  const resumoSobre =
+    sobreTexto.length > 180 ? `${sobreTexto.slice(0, 177).trim()}...` : sobreTexto;
 
   return (
-    <footer className="bg-loja-primaria text-white py-[60px] w-full  border-brand-yellow">
-      <div className="w-full max-w-[1500px] mx-auto px-4 lg:px-[5%] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.2fr_0.8fr_1.2fr_1fr] gap-10 text-[0.9rem]">
-        
-        {/* Coluna 1 */}
+    <footer className="bg-gray-900 text-white py-14 w-full border-t-4" style={{ borderColor: corPrincipal }}>
+      <div className="w-full max-w-[1500px] mx-auto px-4 lg:px-[5%] grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[1.3fr_0.9fr_1.1fr_1fr] gap-10 text-sm">
+        {/* Coluna 1: Identidade da Loja */}
         <div>
           {logoUrl ? (
-            <img 
-              src={logoUrl} 
-              alt={`Logo ${nomeLoja}`} 
-              loading="lazy" 
-              className="max-w-[180px] mb-5 block object-contain" 
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={logoUrl}
+              alt={`Logo ${nomeLoja}`}
+              loading="lazy"
+              className="max-w-[180px] max-h-12 mb-5 block object-contain"
             />
           ) : (
-            <h2 className="text-3xl font-black mb-5 tracking-tight">{nomeLoja}</h2>
+            <h2 className="text-2xl font-black mb-4 tracking-tight text-white">{nomeLoja}</h2>
           )}
-          
-          <p className="text-[#fff] leading-[1.5] mb-6 pr-5 text-[0.95rem]">
-            Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.
+
+          <p className="text-gray-300 leading-relaxed mb-6 pr-4 text-sm">
+            {resumoSobre}
           </p>
-          <div className="flex gap-4">
-            {/* Ícones com a cor secundária (text-brand-yellow) */}
-            <a href="#" aria-label="Facebook">
-              <FaFacebook className="w-7 h-7 text-brand-yellow transition-transform duration-200 hover:scale-110 block" />
-            </a>
-            <a href="#" aria-label="Instagram">
-              <FaInstagram className="w-7 h-7 text-brand-yellow transition-transform duration-200 hover:scale-110 block" />
-            </a>
-            <a href="#" aria-label="LinkedIn">
-              <FaLinkedin className="w-7 h-7 text-brand-yellow transition-transform duration-200 hover:scale-110 block" />
-            </a>
-          </div>
         </div>
 
-        {/* Coluna 2 */}
+        {/* Coluna 2: Institucional */}
         <nav aria-label="Navegação Institucional">
-          <h4 className="text-brand-yellow mb-6 font-extrabold uppercase text-base">INSTITUCIONAL</h4>
-          <ul className="list-none">
-            <li className="mb-4"><Link href="/politica-de-entrega" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Política de entrega</Link></li>
-            <li className="mb-4"><Link href="/politica-de-privacidade" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Política de Privacidade</Link></li>
-            <li className="mb-4"><Link href="/duvidas-frequentes" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Dúvidas Frequentes</Link></li>
-            <li className="mb-4"><Link href="/trocas-e-devolucoes" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Trocas e devoluções</Link></li>
-            <li className="mb-4"><Link href="/fale-conosco" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Fale Conosco</Link></li>
-            <li className="mb-4"><Link href="/quem-somos" className="text-[#fff] no-underline font-medium transition-colors hover:text-brand-yellow">Quem Somos</Link></li>
+          <h4 className="mb-5 font-extrabold uppercase text-xs tracking-wider" style={{ color: corPrincipal }}>
+            Institucional
+          </h4>
+          <ul className="list-none space-y-3">
+            <li>
+              <Link href="/quem-somos" className="text-gray-300 hover:text-white transition-colors font-medium">
+                Quem Somos
+              </Link>
+            </li>
+            <li>
+              <Link href="/catalogo" className="text-gray-300 hover:text-white transition-colors font-medium">
+                Catálogo Completo
+              </Link>
+            </li>
+            <li>
+              <Link href="/politica-de-entrega" className="text-gray-300 hover:text-white transition-colors font-medium">
+                Política de Entrega
+              </Link>
+            </li>
+            <li>
+              <Link href="/politica-de-privacidade" className="text-gray-300 hover:text-white transition-colors font-medium">
+                Política de Privacidade
+              </Link>
+            </li>
+            <li>
+              <Link href="/duvidas-frequentes" className="text-gray-300 hover:text-white transition-colors font-medium">
+                Dúvidas Frequentes
+              </Link>
+            </li>
+            <li>
+              <Link href="/trocas-e-devolucoes" className="text-gray-300 hover:text-white transition-colors font-medium">
+                Trocas e Devoluções
+              </Link>
+            </li>
           </ul>
         </nav>
 
-        {/* Coluna 3 */}
+        {/* Coluna 3: Atendimento */}
         <address className="not-italic">
-          <h4 className="text-brand-yellow mb-6 font-extrabold uppercase text-base">ATENDIMENTO</h4>
-          
-          <div className="flex items-start gap-4 pb-4 mb-4 border-b border-[#444]">
-            <FaPhone className="w-5 h-5 text-brand-yellow mt-1 block" />
-            <div className="flex flex-col">
-              <span className="text-[#030011] text-[0.85rem] mb-0.5">Compre por telefone</span>
-              <strong className="text-white text-base font-bold">(41) 0000-0000</strong>
+          <h4 className="mb-5 font-extrabold uppercase text-xs tracking-wider" style={{ color: corPrincipal }}>
+            Atendimento
+          </h4>
+
+          {wppHref ? (
+            <a
+              href={wppHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-start gap-3 pb-4 mb-4 border-b border-gray-800 group"
+            >
+              <FaWhatsapp className="w-5 h-5 mt-0.5 shrink-0 text-emerald-400" />
+              <div className="flex flex-col">
+                <span className="text-gray-400 text-xs mb-0.5">Fale no WhatsApp</span>
+                <strong className="text-white text-base font-bold group-hover:underline">
+                  {wppDisplay || whatsapp}
+                </strong>
+              </div>
+            </a>
+          ) : (
+            <p className="text-gray-400 text-xs pb-4 mb-4 border-b border-gray-800">
+              Canal de WhatsApp em configuração.
+            </p>
+          )}
+
+          {horarioAtendimento && (
+            <div className="flex items-start gap-3">
+              <FaClock className="w-4 h-4 mt-1 shrink-0 text-gray-400" />
+              <div className="flex flex-col">
+                <span className="text-gray-400 text-xs mb-0.5">Horário de Atendimento</span>
+                <span className="text-gray-200 text-sm font-medium">{horarioAtendimento}</span>
+              </div>
             </div>
-          </div>
-          
-          <div className="flex items-start gap-4 pb-4 mb-4 border-b border-[#444]">
-            <FaWhatsapp className="w-6 h-6 text-brand-yellow mt-0.5 block" />
-            <div className="flex flex-col">
-              <span className="text-[#030011] text-[0.85rem] mb-0.5">Fale no WhatsApp</span>
-              <span className="text-[#030011] text-[0.75rem] mb-0.5 uppercase">{nomeLoja}</span>
-              <strong className="text-white text-base font-bold">(41) 99268-1533</strong>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-4 pb-4 mb-4 border-b border-[#444]">
-            <FaEnvelope className="w-5 h-5 text-brand-yellow mt-0.5 block" />
-            <div className="flex flex-col">
-              <span className="text-[#030011] text-[0.85rem] mb-0.5">Envie um e-mail</span>
-              <strong className="text-white text-base font-bold">contato@{nomeLoja.toLowerCase().replace(/\s+/g, '')}.com.br</strong>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-4">
-            <FaMapMarkerAlt className="w-5 h-5 text-brand-yellow mt-0.5 block" />
-            <div className="flex flex-col">
-              <span className="text-[#030011] text-[0.85rem] mb-0.5">Onde estamos</span>
-            </div>
-          </div>
+          )}
         </address>
 
-        {/* Coluna 4 */}
+        {/* Coluna 4: Pagamento e Segurança */}
         <div>
-          <h4 className="text-brand-yellow mb-6 font-extrabold uppercase text-base">FORMAS DE PAGAMENTO</h4>
-          <img src="/img/pagamentos.png" alt="Cartões e Pix" loading="lazy" className="max-w-full mb-8 block" />
-          
-          <h4 className="text-brand-yellow mb-6 font-extrabold uppercase text-base mt-5">SELOS DE SEGURANÇA</h4>
-          <div className="flex flex-col gap-4">
-            <img src="/img/selo-google.png" alt="Google Safe Browsing" loading="lazy" className="max-h-[30px] object-contain block" />
-            <img src="/img/selo-loja.png" alt="Loja Protegida" loading="lazy" className="max-h-[30px] object-contain block" />
+          <h4 className="mb-5 font-extrabold uppercase text-xs tracking-wider" style={{ color: corPrincipal }}>
+            Formas de Pagamento
+          </h4>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/img/pagamentos.png"
+            alt="Cartões e Pix"
+            loading="lazy"
+            className="max-w-full mb-7 block rounded"
+          />
+
+          <h4 className="mb-4 font-extrabold uppercase text-xs tracking-wider" style={{ color: corPrincipal }}>
+            Segurança
+          </h4>
+          <div className="flex flex-col gap-3">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/selo-google.png"
+              alt="Google Safe Browsing"
+              loading="lazy"
+              className="max-h-[30px] object-contain object-left block"
+            />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/img/selo-loja.png"
+              alt="Loja Protegida"
+              loading="lazy"
+              className="max-h-[30px] object-contain object-left block"
+            />
           </div>
         </div>
+      </div>
+
+      <div className="w-full max-w-[1500px] mx-auto px-4 lg:px-[5%] mt-10 pt-6 border-t border-gray-800 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs text-gray-400">
+        <p>
+          © {new Date().getFullYear()} {nomeLoja}. Todos os direitos reservados.
+        </p>
+        <Link href="/login" className="text-gray-500 hover:text-gray-300 transition-colors">
+          Área do Lojista
+        </Link>
       </div>
     </footer>
   );

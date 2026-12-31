@@ -1,30 +1,82 @@
-@import url('https://fonts.googleapis.com/css2?family=Anek+Devanagari:wght@400;500;700;800;900&display=swap');
 @import "tailwindcss";
 
 @theme {
-  /* 
-    Isso vai gerar automaticamente as classes: 
-    bg-loja-primaria, text-loja-primaria, border-loja-primaria, etc.
-  */
   --color-loja-primaria: var(--cor-principal-dinamica);
   --color-loja-fundo: var(--cor-fundo-dinamica);
+
+  /* Compatibilidade com tokens legados apontando para as cores dinâmicas */
+  --color-brand-yellow: var(--cor-principal-dinamica);
+  --color-brand-dark: #111827;
+  --color-brand-bg: var(--cor-fundo-dinamica);
+  --color-brand-wpp: #25d366;
+  --color-dark: #111827;
+
+  --animate-slide-in-right: slide-in-right 0.25s ease-out;
+  --animate-pop-in: pop-in 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  --animate-fade-in: fade-in 0.25s ease-out;
 }
 
-/* Opcional: Fallback padrão caso a internet caia antes de carregar o banco */
 :root {
-  --cor-principal-dinamica: #FFD700; /* Amarelo padrão */
-  --cor-fundo-dinamica: #F9FAFB; /* Cinza claro padrão */
+  --cor-principal-dinamica: #10B981;
+  --cor-fundo-dinamica: #F8F9FA;
 }
 
-/* Os frames da animação do WhatsApp */
 @keyframes pulse-whatsapp {
-  0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); }
-  70% { box-shadow: 0 0 0 15px rgba(37, 211, 102, 0); }
-  100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7);
+  }
+  70% {
+    box-shadow: 0 0 0 15px rgba(37, 211, 102, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 211, 102, 0);
+  }
 }
 
-/* Ocultar scrollbar dos carrosseis */
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes pop-in {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @layer utilities {
-  .scrollbar-hide::-webkit-scrollbar { height: 6px; }
-  .scrollbar-hide::-webkit-scrollbar-thumb { background-color: #999; border-radius: 4px; }
+  .scrollbar-hide::-webkit-scrollbar {
+    height: 6px;
+  }
+  .scrollbar-hide::-webkit-scrollbar-thumb {
+    background-color: #999;
+    border-radius: 4px;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }

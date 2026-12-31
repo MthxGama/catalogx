@@ -7,13 +7,10 @@ export default function LojaLayout({
   children: React.ReactNode;
 }) {
   return (
-    <>
+    <div className="min-h-screen flex flex-col bg-loja-fundo">
       <Header />
-      {/* O 'children' aqui será a sua Home, o Catálogo ou a Página do Produto */}
-      <main className="min-h-screen bg-gray-50">
-        {children}
-      </main>
+      <main className="flex-1">{children}</main>
       <Footer />
-    </>
+    </div>
   );
 }
